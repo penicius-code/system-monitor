@@ -4,6 +4,8 @@ A live system monitor for Windows in a console window: CPU, RAM, disk, GPU, VRAM
 readings, hardware error counts and the top processes with their VRAM. One PowerShell script, built to cost
 next to nothing while a game runs.
 
+<img src="docs/media/sysmon.webp" width="360" alt="System Monitor in a Windows Terminal window, idle desktop: CPU, RAM, disk, GPU, VRAM, error counts and top processes">
+
 ```text
 System monitor   07:40:28   peaks since start in [ ]
 
