@@ -1,0 +1,5 @@
+* text=auto
+*.ps1 text eol=lf
+*.md text eol=lf
+# cmd.exe wants CRLF: stored exactly as they are
+*.bat -text

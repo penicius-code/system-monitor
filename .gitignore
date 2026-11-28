@@ -1,0 +1,8 @@
+# written by the monitor at run time
+sysmon-errors.log
+sysmon-sensors.txt
+sysmon-log-*.csv
+.sysmon-write-test-*
+
+# third-party libraries fetched by install-deps.ps1, never committed
+lib/

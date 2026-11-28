@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scripts parse without errors
+        shell: pwsh
+        run: |
+          $bad = 0
+          foreach ($f in Get-ChildItem -Filter *.ps1) {
+            $errors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errors)
+            if ($errors) { $errors | ForEach-Object { Write-Host "$($f.Name): $_" }; $bad++ }
+          }
+          if ($bad) { exit 1 }
+
+      - name: PSScriptAnalyzer (errors)
+        shell: pwsh
+        run: |
+          $found = Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error
+          $found | Format-Table -AutoSize
+          if ($found) { exit 1 }
+
+      # The runner has no graphics card and no admin sensors: this exercises the paths a PC without an NVIDIA
+      # driver takes, in both PowerShell editions.
+      - name: One snapshot, PowerShell 7
+        shell: pwsh
+        run: |
+          $out = ./sysmon.ps1 -Once -Width 100
+          $out
+          if (-not ($out -match '^CPU ') -or -not ($out -match '^RAM ') -or -not ($out -match 'Top processes')) { exit 1 }
+
+      - name: One snapshot, Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $out = ./sysmon.ps1 -Once -Width 60 -Highlight explorer
+          $out
+          if (-not ($out -match '^CPU ') -or -not ($out -match '^RAM ') -or -not ($out -match 'Top processes')) { exit 1 }
+
+      - name: Dependency check runs and changes nothing
+        shell: powershell
+        run: ./install-deps.ps1 -CheckOnly
